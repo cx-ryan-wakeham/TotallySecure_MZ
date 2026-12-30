@@ -45,7 +45,7 @@ public class LDAPInjectionController extends DefaultLoginController {
 		}
 		try {
 			LdapQuery query = LdapQueryBuilder.query()
-					.filter("(&(uid=" + userId.trim() + ")(userPassword=" + password.trim() + "))");
+					.filter("(&(uid={0})(userPassword={1}))", userId.trim(), password.trim());
 			List<User> users = ldapTemplate.find(query, User.class);
 			if (users.isEmpty()) {
 				return false;
