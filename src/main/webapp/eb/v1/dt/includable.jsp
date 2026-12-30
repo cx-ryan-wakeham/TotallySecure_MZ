@@ -56,9 +56,15 @@
 </div>
 <!-- footer section start -->
 <c:catch var="ex">
-	<c:if test="${param.template != null && !fn:startsWith(param.template,'http')}">
-		<c:import url="<%=request.getParameter(\"template\") +\"_footer.html\"%>" />
-	</c:if>
+	<%-- Allowlist: only known templates are imported (constant URLs reach the sink) --%>
+	<c:choose>
+		<c:when test="${param.template == 'basic'}">
+			<c:import url="basic_footer.html" />
+		</c:when>
+		<c:when test="${param.template == 'monochro'}">
+			<c:import url="monochro_footer.html" />
+		</c:when>
+	</c:choose>
 </c:catch>
 <!-- footer section end -->
 </body>
