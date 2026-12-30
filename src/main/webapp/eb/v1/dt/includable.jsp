@@ -27,9 +27,15 @@
 <hr style="margin-top: 0" />
 <!-- header section start -->
 <c:catch var="ex">
-	<c:if test="${param.template != null && !fn:startsWith(param.template,'http')}">
-		<c:import url="<%=request.getParameter(\"template\") +\"_header.html\"%>" />
-	</c:if>
+	<%-- Select the header from a fixed allowlist; the request parameter is never used as the include path. --%>
+	<c:choose>
+		<c:when test="${param.template == 'basic'}">
+			<c:import url="basic_header.html" />
+		</c:when>
+		<c:when test="${param.template == 'monochro'}">
+			<c:import url="monochro_header.html" />
+		</c:when>
+	</c:choose>
 </c:catch>
 <!-- header section end -->
 <p>
