@@ -11,6 +11,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
@@ -82,7 +83,8 @@ public class XEEandXXEController extends AbstractController {
 			fileSaveDir.mkdir();
 		}
 
-		String fileName = file.getOriginalFilename();
+		// Keep only the base file name so that path components supplied by the client cannot escape the save directory
+		String fileName = FilenameUtils.getName(file.getOriginalFilename());
 		if (StringUtils.isBlank(fileName)) {
 			return doGet(mav, req, locale);
 		} else if (!fileName.endsWith(".xml")) {
