@@ -28,7 +28,18 @@ public class NullByteInjectionController extends AbstractController {
 		if (StringUtils.isBlank(fileName)) {
 			return mav;
 		} else {
-			fileName = fileName + ".pdf";
+			// Allowlist: only the known documents may be served; the constant is used, not the user input
+			switch (fileName) {
+			case "AdminGuide":
+				fileName = "AdminGuide.pdf";
+				break;
+			case "DeveloperGuide":
+				fileName = "DeveloperGuide.pdf";
+				break;
+			default:
+				res.sendError(HttpServletResponse.SC_NOT_FOUND);
+				return null;
+			}
 		}
 		Resource resource = new ClassPathResource("/pdf/" + fileName);
 		try (InputStream fis = resource.getInputStream(); ServletOutputStream os = res.getOutputStream()) {
