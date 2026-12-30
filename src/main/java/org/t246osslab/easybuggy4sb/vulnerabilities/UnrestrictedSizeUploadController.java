@@ -28,6 +28,9 @@ public class UnrestrictedSizeUploadController extends AbstractController {
     // Name of the directory where uploaded files is saved
     private static final String SAVE_DIR = "uploadFiles";
 
+    // Maximum allowable size of an uploaded file (5MB)
+    static final long MAX_FILE_SIZE = 5L * 1024 * 1024;
+
     @RequestMapping(value = Config.APP_ROOT + "/ursupload", method = RequestMethod.GET)
     public ModelAndView doGet(ModelAndView mav, Locale locale) {
         setViewAndCommonObjects(mav, locale, "unrestrictedsizeupload");
@@ -49,11 +52,16 @@ public class UnrestrictedSizeUploadController extends AbstractController {
             fileSaveDir.mkdir();
         }
 
-        String fileName = file.getOriginalFilename();
+        // Use only the base name of the uploaded file name (drops any directory components)
+        String fileName = FilenameUtils.getName(file.getOriginalFilename());
         if (StringUtils.isBlank(fileName)) {
             return doGet(mav, locale);
         } else if (!isImageFile(fileName)) {
             mav.addObject("errmsg", msg.getMessage("msg.not.image.file", null, locale));
+            return doGet(mav, locale);
+        } else if (file.getSize() > MAX_FILE_SIZE) {
+            // Reject files exceeding the allowable size limit
+            mav.addObject("errmsg", msg.getMessage("msg.max.file.size.exceed", null, locale));
             return doGet(mav, locale);
         }
         boolean isConverted = MultiPartFileUtils.writeFile(savePath, file, fileName);
@@ -74,7 +82,7 @@ public class UnrestrictedSizeUploadController extends AbstractController {
 
     private boolean isImageFile(String fileName) {
         return Arrays.asList("png", "gif", "jpg", "jpeg", "tif", "tiff", "bmp").contains(
-                FilenameUtils.getExtension(fileName));
+                FilenameUtils.getExtension(fileName).toLowerCase(Locale.ENGLISH));
     }
     
     // Reverse the color of the image file
