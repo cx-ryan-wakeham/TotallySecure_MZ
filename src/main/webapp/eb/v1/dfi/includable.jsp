@@ -11,9 +11,18 @@
     <title><fmt:message key="title.design.test.page" /></title>
     <link rel="icon" type="image/vnd.microsoft.icon" href="${pageContext.request.contextPath}/images/favicon.ico">
     <c:catch var="ex">
-        <c:if test="${param.template != null && !fn:contains(param.template,'../') && !fn:startsWith(param.template,'/')}">
-            <c:import url="<%=request.getParameter(\"template\")%>" />
-        </c:if>
+        <%-- Allowlist: the request parameter is only compared against known templates; only constants reach c:import. --%>
+        <c:choose>
+            <c:when test="${param.template eq 'style_bootstrap.html'}">
+                <c:import url="style_bootstrap.html" />
+            </c:when>
+            <c:when test="${param.template eq 'style_google_mdl.html'}">
+                <c:import url="style_google_mdl.html" />
+            </c:when>
+            <c:when test="${param.template eq 'style_materialize.html'}">
+                <c:import url="style_materialize.html" />
+            </c:when>
+        </c:choose>
     </c:catch>
 </head>
 <body style="margin-left: 20px; margin-right: 20px;">
