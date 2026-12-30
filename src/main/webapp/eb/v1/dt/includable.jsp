@@ -28,7 +28,15 @@
 <!-- header section start -->
 <c:catch var="ex">
 	<c:if test="${param.template != null && !fn:startsWith(param.template,'http')}">
-		<c:import url="<%=request.getParameter(\"template\") +\"_header.html\"%>" />
+		<%-- Only known template names are accepted; the import URL is always a constant. --%>
+		<c:choose>
+			<c:when test="${param.template eq 'basic'}">
+				<c:import url="basic_header.html" />
+			</c:when>
+			<c:when test="${param.template eq 'monochro'}">
+				<c:import url="monochro_header.html" />
+			</c:when>
+		</c:choose>
 	</c:if>
 </c:catch>
 <!-- header section end -->
