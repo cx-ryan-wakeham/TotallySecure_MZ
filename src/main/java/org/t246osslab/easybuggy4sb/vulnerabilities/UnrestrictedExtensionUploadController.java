@@ -3,6 +3,8 @@ package org.t246osslab.easybuggy4sb.vulnerabilities;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Locale;
 
 import javax.imageio.ImageIO;
@@ -53,10 +55,17 @@ public class UnrestrictedExtensionUploadController extends AbstractController {
             fileSaveDir.mkdir();
         }
 
-        String fileName = file.getOriginalFilename();
-        if (StringUtils.isBlank(fileName)) {
+        String originalFileName = file.getOriginalFilename();
+        if (StringUtils.isBlank(originalFileName)) {
             return doGet(mav, req, locale);
         }
+        // Accept only the file name part, discarding any directory components (path traversal prevention)
+        Path fileNamePath = Paths.get(originalFileName).getFileName();
+        if (fileNamePath == null || StringUtils.isBlank(fileNamePath.toString())
+                || "..".equals(fileNamePath.toString())) {
+            return doGet(mav, req, locale);
+        }
+        String fileName = fileNamePath.toString();
         boolean isConverted = MultiPartFileUtils.writeFile(savePath, file, fileName);
 
         if (!isConverted) {
