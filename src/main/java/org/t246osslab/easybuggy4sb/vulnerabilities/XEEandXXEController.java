@@ -11,6 +11,7 @@ import javax.xml.parsers.ParserConfigurationException;
 import javax.xml.parsers.SAXParser;
 import javax.xml.parsers.SAXParserFactory;
 
+import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang.RandomStringUtils;
 import org.apache.commons.lang.StringUtils;
@@ -82,7 +83,8 @@ public class XEEandXXEController extends AbstractController {
 			fileSaveDir.mkdir();
 		}
 
-		String fileName = file.getOriginalFilename();
+		// Strip any directory components from the client-supplied file name (path traversal defense)
+		String fileName = FilenameUtils.getName(file.getOriginalFilename());
 		if (StringUtils.isBlank(fileName)) {
 			return doGet(mav, req, locale);
 		} else if (!fileName.endsWith(".xml")) {
@@ -104,7 +106,11 @@ public class XEEandXXEController extends AbstractController {
 				spf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 			}
 			parser = spf.newSAXParser();
-			parser.parse(new File(savePath + File.separator + fileName).getAbsolutePath(), customHandler);
+			File xmlFile = new File(fileSaveDir, fileName).getCanonicalFile();
+			if (!xmlFile.toPath().startsWith(fileSaveDir.getCanonicalFile().toPath())) {
+				throw new IOException("Invalid file path");
+			}
+			parser.parse(xmlFile.getAbsolutePath(), customHandler);
 			isRegistered = true;
 		} catch (ParserConfigurationException e) {
 			log.error("ParserConfigurationException occurs: ", e);
