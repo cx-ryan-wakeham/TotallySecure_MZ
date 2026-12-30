@@ -30,8 +30,11 @@ public class OGNLExpressionInjectionController extends AbstractController {
         String errMessage = "";
         OgnlContext ctx = new OgnlContext(null, null, (new AbstractMemberAccess() {
             public boolean isAccessible(Map context, Object target, Member member, String propertyName) {
-                int modifiers = member.getModifiers();// 228
-                return Modifier.isPublic(modifiers);// 229
+                // Allowlist: only public static members of java.lang.Math may be accessed, so
+                // expressions cannot reach other classes (Runtime, ProcessBuilder, reflection, etc.).
+                int modifiers = member.getModifiers();
+                return Modifier.isPublic(modifiers) && Modifier.isStatic(modifiers)
+                        && Math.class.equals(member.getDeclaringClass());
             }
         }));
         if (!StringUtils.isBlank(expression)) {
