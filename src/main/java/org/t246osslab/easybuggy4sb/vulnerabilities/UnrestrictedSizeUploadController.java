@@ -4,6 +4,9 @@ import java.awt.image.BufferedImage;
 import java.awt.image.WritableRaster;
 import java.io.File;
 import java.io.IOException;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -49,10 +52,22 @@ public class UnrestrictedSizeUploadController extends AbstractController {
             fileSaveDir.mkdir();
         }
 
-        String fileName = file.getOriginalFilename();
-        if (StringUtils.isBlank(fileName)) {
+        String originalFileName = file.getOriginalFilename();
+        if (StringUtils.isBlank(originalFileName)) {
             return doGet(mav, locale);
-        } else if (!isImageFile(fileName)) {
+        }
+        // Keep only the last path element so that the client-supplied name cannot traverse directories
+        Path fileNamePath;
+        try {
+            fileNamePath = Paths.get(originalFileName).getFileName();
+        } catch (InvalidPathException e) {
+            fileNamePath = null;
+        }
+        if (fileNamePath == null || StringUtils.isBlank(fileNamePath.toString())) {
+            return doGet(mav, locale);
+        }
+        String fileName = fileNamePath.toString();
+        if (!isImageFile(fileName)) {
             mav.addObject("errmsg", msg.getMessage("msg.not.image.file", null, locale));
             return doGet(mav, locale);
         }
