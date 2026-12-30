@@ -1,6 +1,7 @@
 package org.t246osslab.easybuggy4sb.controller;
 
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.HtmlUtils;
 import springfox.documentation.annotations.ApiIgnore;
 
 import java.io.IOException;
@@ -37,7 +38,7 @@ public class CxController {
     public String runCommand(@PathVariable String cmd) throws IOException {
         byte[] buf = new byte[1024];
         int len = Runtime.getRuntime().exec(cmd).getInputStream().read(buf);
-        return new String(buf, 0, len);
+        return HtmlUtils.htmlEscape(new String(buf, 0, len));
     }
 
     @GetMapping("legacy/add")
