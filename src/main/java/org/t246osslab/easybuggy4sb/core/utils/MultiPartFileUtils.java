@@ -1,11 +1,12 @@
 package org.t246osslab.easybuggy4sb.core.utils;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +33,13 @@ public final class MultiPartFileUtils {
      */
     public static boolean writeFile(String savePath, MultipartFile filePart, String fileName) throws IOException {
         boolean isConverted = false;
-        try (OutputStream out = new FileOutputStream(savePath + File.separator + fileName);
+        // Resolve the target and make sure it stays inside the save directory
+        Path baseDir = Paths.get(savePath).toAbsolutePath().normalize();
+        Path target = baseDir.resolve(fileName).normalize();
+        if (!target.startsWith(baseDir) || target.equals(baseDir)) {
+            throw new IOException("Invalid file name");
+        }
+        try (OutputStream out = new FileOutputStream(target.toFile());
                 InputStream in = filePart.getInputStream()) {
             int read;
             final byte[] bytes = new byte[1024];
