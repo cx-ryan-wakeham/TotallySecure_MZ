@@ -31,6 +31,10 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 
     @Autowired
     public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
+        if (AUTH_USER == null || AUTH_USER.isEmpty() || AUTH_PASS == null || AUTH_PASS.isEmpty()) {
+            // No credentials configured via environment: do not register any account.
+            return;
+        }
         auth
                 .inMemoryAuthentication()
                 .withUser(AUTH_USER).password(AUTH_PASS)
