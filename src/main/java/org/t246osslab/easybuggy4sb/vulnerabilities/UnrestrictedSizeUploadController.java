@@ -49,7 +49,8 @@ public class UnrestrictedSizeUploadController extends AbstractController {
             fileSaveDir.mkdir();
         }
 
-        String fileName = file.getOriginalFilename();
+        // Keep only the base name so that path components in the client-supplied name (e.g. "../") are dropped
+        String fileName = FilenameUtils.getName(file.getOriginalFilename());
         if (StringUtils.isBlank(fileName)) {
             return doGet(mav, locale);
         } else if (!isImageFile(fileName)) {
