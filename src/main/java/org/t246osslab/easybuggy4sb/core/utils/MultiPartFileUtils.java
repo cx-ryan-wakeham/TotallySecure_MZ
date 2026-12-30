@@ -1,11 +1,13 @@
 package org.t246osslab.easybuggy4sb.core.utils;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +34,19 @@ public final class MultiPartFileUtils {
      */
     public static boolean writeFile(String savePath, MultipartFile filePart, String fileName) throws IOException {
         boolean isConverted = false;
-        try (OutputStream out = new FileOutputStream(savePath + File.separator + fileName);
+        // Resolve the target against the save directory and make sure it stays directly inside it
+        // (rejects "../", absolute paths and nested paths in the uploaded file name).
+        final Path baseDir = Paths.get(savePath).toAbsolutePath().normalize();
+        final Path targetPath;
+        try {
+            targetPath = baseDir.resolve(fileName).normalize();
+        } catch (InvalidPathException e) {
+            throw new IOException("Invalid file name", e);
+        }
+        if (!baseDir.equals(targetPath.getParent())) {
+            throw new IOException("Invalid file name: path traversal is not allowed");
+        }
+        try (OutputStream out = new FileOutputStream(targetPath.toFile());
                 InputStream in = filePart.getInputStream()) {
             int read;
             final byte[] bytes = new byte[1024];
