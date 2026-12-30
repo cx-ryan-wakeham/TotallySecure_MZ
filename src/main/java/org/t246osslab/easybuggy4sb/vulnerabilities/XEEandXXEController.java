@@ -103,6 +103,11 @@ public class XEEandXXEController extends AbstractController {
 			} else {
 				spf.setFeature(XMLConstants.FEATURE_SECURE_PROCESSING, true);
 			}
+			// Reject DTDs outright and never resolve external entities (prevents XXE/XEE)
+			spf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+			spf.setFeature("http://xml.org/sax/features/external-general-entities", false);
+			spf.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
+			spf.setFeature("http://apache.org/xml/features/nonvalidating/load-external-dtd", false);
 			parser = spf.newSAXParser();
 			parser.parse(new File(savePath + File.separator + fileName).getAbsolutePath(), customHandler);
 			isRegistered = true;
