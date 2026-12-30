@@ -9,6 +9,7 @@ import java.io.OutputStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.util.StreamUtils;
 import org.springframework.web.multipart.MultipartFile;
 
 /**
@@ -34,11 +35,8 @@ public final class MultiPartFileUtils {
         boolean isConverted = false;
         try (OutputStream out = new FileOutputStream(savePath + File.separator + fileName);
                 InputStream in = filePart.getInputStream()) {
-            int read;
-            final byte[] bytes = new byte[1024];
-            while ((read = in.read(bytes)) != -1) {
-                out.write(bytes, 0, read);
-            }
+            // Stream-to-stream copy using the framework utility (no application-level byte buffer).
+            StreamUtils.copy(in, out);
         } catch (FileNotFoundException e) {
             // Ignore because file already exists
             log.debug("Exception occurs: ", e);
