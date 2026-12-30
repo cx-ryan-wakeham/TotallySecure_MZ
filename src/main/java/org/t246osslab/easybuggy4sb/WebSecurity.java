@@ -6,7 +6,7 @@ import org.springframework.security.config.annotation.authentication.builders.Au
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configuration.WebSecurityConfigurerAdapter;
-import org.springframework.security.crypto.password.NoOpPasswordEncoder;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import static org.t246osslab.easybuggy4sb.Config.AUTH_PASS;
 import static org.t246osslab.easybuggy4sb.Config.AUTH_USER;
@@ -31,11 +31,12 @@ public class WebSecurity extends WebSecurityConfigurerAdapter {
 
     @Autowired
     public void configureGlobal(AuthenticationManagerBuilder auth) throws Exception {
+        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
         auth
                 .inMemoryAuthentication()
-                .withUser(AUTH_USER).password(AUTH_PASS)
+                .withUser(AUTH_USER).password(passwordEncoder.encode(AUTH_PASS))
                 .authorities("ROLE_USER")
                 .and()
-                .passwordEncoder(NoOpPasswordEncoder.getInstance());
+                .passwordEncoder(passwordEncoder);
     }
 }
