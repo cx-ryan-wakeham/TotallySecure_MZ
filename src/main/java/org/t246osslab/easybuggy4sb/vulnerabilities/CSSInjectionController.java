@@ -27,7 +27,8 @@ public class CSSInjectionController extends AbstractController {
 		} catch (IOException e) {
 		}
 		mav.addObject("nonce", UUID.randomUUID().toString());
-		mav.addObject("style", style);
+		// HTML-encode the user supplied style so it cannot break out of the <style> element (XSS).
+		mav.addObject("style", encodeForHTML(style));
         return mav;
     }
 }
