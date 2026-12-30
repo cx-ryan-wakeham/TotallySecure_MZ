@@ -76,6 +76,9 @@ public class DefaultLoginController extends AbstractController {
             /* if authentication succeeded, then reset account lock */
             resetAccountLock(userid);
 
+            /* issue a new session ID on authentication to prevent session fixation */
+            req.changeSessionId();
+
             session.setAttribute("authNMsg", "authenticated");
             session.setAttribute("userid", userid);
 
