@@ -3,6 +3,7 @@ package org.t246osslab.easybuggy4sb.vulnerabilities;
 import java.util.Locale;
 
 import org.apache.commons.lang3.StringUtils;
+import org.owasp.esapi.ESAPI;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,7 +24,10 @@ public class XSSController extends AbstractController {
         if (!StringUtils.isBlank(string)) {
             // Reverse the given string
             String reversedName = StringUtils.reverse(string);
-            mav.addObject("msg", string + ":" + msg.getMessage("label.reversed.string", null, locale) + " : " + reversedName);
+            // The view renders "msg" unescaped (th:utext), so HTML-encode the user-supplied values
+            mav.addObject("msg", ESAPI.encoder().encodeForHTML(string) + ":"
+                    + msg.getMessage("label.reversed.string", null, locale) + " : "
+                    + ESAPI.encoder().encodeForHTML(reversedName));
         } else {
             mav.addObject("msg", msg.getMessage("msg.enter.string", null, locale));
         }
