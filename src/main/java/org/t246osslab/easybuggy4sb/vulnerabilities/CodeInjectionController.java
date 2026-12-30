@@ -2,9 +2,9 @@ package org.t246osslab.easybuggy4sb.vulnerabilities;
 
 import java.util.Locale;
 
-import javax.script.ScriptEngine;
-import javax.script.ScriptEngineManager;
-import javax.script.ScriptException;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Controller;
@@ -30,17 +30,13 @@ public class CodeInjectionController extends AbstractController {
 	}
 
     private void parseJson(String jsonString, ModelAndView mav, Locale locale) {
-        /* Remove spaces and line breaks to parse as JSON */
-        String convertedJsonString = jsonString.replaceAll(" ", "");
-        convertedJsonString = convertedJsonString.replaceAll("\r\n", "");
-        convertedJsonString = convertedJsonString.replaceAll("\n", "");
         try {
-            /* Parse the input string as JSON */
-        	ScriptEngineManager manager = new ScriptEngineManager();
-        	ScriptEngine scriptEngine = manager.getEngineByName("JavaScript");
-        	scriptEngine.eval("JSON.parse('" + convertedJsonString + "')");
+            /* Parse the input string as JSON with a data-only JSON parser (never evaluated as code) */
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
+            mapper.readTree(jsonString);
         	mav.addObject("msg", msg.getMessage("msg.valid.json", null, locale));
-        } catch (ScriptException e) {
+        } catch (JsonProcessingException e) {
         	mav.addObject("errmsg", msg.getMessage("msg.invalid.json",
         			new String[] { e.getMessage() }, null, locale));
         } catch (Exception e) {
